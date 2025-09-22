@@ -1,0 +1,16 @@
+## Resetting Your Password
+
+If you forget your password, go to the login page and click on "Forgot Password".
+You will receive an email with a reset link. Follow the instructions to reset your password.
+If you don't get the email, check your spam folder or contact support at support@example.com.
+
+## Changing Delivery Address
+
+To change your delivery address, go to "My Orders", select the item, then click "Edit Address".
+You can only update the address before the item is shipped.
+
+## Refund Policy
+
+We offer a 7-day refund policy for unused products.
+To request a refund, email refund@example.com with your order number and reason.
+Once approved, you will receive your money back within 3–5 business days.
