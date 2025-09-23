@@ -35,137 +35,156 @@
 
 #     return cloudinary_url
 import os
+import time
 from io import BytesIO
 from PIL import Image
 import cloudinary.uploader
 import google.generativeai as genai
 from app.config import GEMINI_API_KEY, IMAGE_DIR
-from google import genai
-from google.genai.errors import ClientError
-client = genai.Client(api_key=GEMINI_API_KEY)
+
+# ---------------- Gemini Setup ----------------
+genai.configure(api_key=GEMINI_API_KEY)
+model = genai.GenerativeModel("gemini-2.5-flash-image-preview")
+
+
+# ---------------- Helper: Encode PIL -> Gemini format ----------------
+def pil_to_gemini_format(image: Image.Image):
+    """
+    Convert PIL image to Gemini inline_data format.
+    """
+    buf = BytesIO()
+    image.save(buf, format="PNG")
+    return {
+        "mime_type": "image/png",
+        "data": buf.getvalue()
+    }
+
+
+# ---------------- Image Generation ----------------
 def create_image(prompt: str, images: list, output_prefix: str):
     """
     Generate images using Gemini API, save locally, and upload to Cloudinary.
     """
     cloudinary_urls = []
-
-    # Convert PIL Images to bytes for Gemini input
-    try:
-        response = client.models.generate_content(
-            model="gemini-2.5-flash-image-preview",
-            contents=[prompt] + images,
-        )
-    except ClientError as e:
-        if e.status_code == 429:
-            print("Quota exceeded. Retrying in 60s...")
-            time.sleep(60)
-            return generate_flyer_page(prompt, images, output_prefix)
-        else:
-            raise
-
     saved_files = []
-    candidate = response.candidates[0]
 
-    # Ensure candidate.content and parts exist
+    try:
+        response = model.generate_content([prompt] + images)
+    except Exception as e:
+        print(f"Error generating image: {e}")
+        time.sleep(10)
+        return {"local_paths": saved_files, "cloudinary_urls": cloudinary_urls}
+
+    # Gemini response parsing
+    candidate = response.candidates[0]
     if not getattr(candidate, "content", None) or not getattr(candidate.content, "parts", None):
         print("No image parts returned by Gemini.")
-        return saved_files  # empty list
+        return {"local_paths": saved_files, "cloudinary_urls": cloudinary_urls}
 
-    i = 0
-    for part in candidate.content.parts:
+    for i, part in enumerate(candidate.content.parts):
         if getattr(part, "inline_data", None) and getattr(part.inline_data, "data", None):
             image = Image.open(BytesIO(part.inline_data.data))
             if image.mode in ("P", "RGBA"):
                 image = image.convert("RGB")
-            filename = f"{output_prefix}_{i}.png"
+            filename = os.path.join(IMAGE_DIR, f"{output_prefix}_{i}.png")
             image.save(filename)
             saved_files.append(filename)
-            print(f"Saved generated image: {filename}")
-            i += 1
+            print(f"✅ Saved generated image: {filename}")
+
+            # Upload to Cloudinary
+            upload_result = cloudinary.uploader.upload(filename)
+            cloudinary_urls.append(upload_result.get("secure_url"))
+
         elif getattr(part, "text", None):
             print("Text output:", part.text)
 
-    return saved_files
+    return {"local_paths": saved_files, "cloudinary_urls": cloudinary_urls}
 
 
+# ---------------- Prompt Builder ----------------
 def build_prompt(ads_features):
     """
-    Build platform-specific image ad prompt with dynamic style and CTA.
+    Build a platform-optimized image ad generation prompt.
     """
-    platform = ads_features.get("platform", "Facebook")
+    platform = ads_features.get("platform", "")
     title = ads_features.get("title", "")
     objective = ads_features.get("objective", "")
-    location = ads_features.get("audience", {}).get("location", "")
-    
-    platform_prompts = {
-        "Facebook": f"Create a clean and engaging Facebook ad banner for '{title}' targeting {location}. Include logo and product image. Focus on conversions.",
-        "Instagram": f"Generate a visually appealing Instagram ad for '{title}' highlighting {objective}. Include logo and product image with trendy style.",
-        "TikTok": f"Create a TikTok-friendly vertical ad for '{title}'. Include dynamic visuals, logo and product image, with a fun and trendy style.",
-        "Google": f"Generate a Google display ad image for '{title}' in professional style. Include product image and logo."
+    audience = ads_features.get("audience", {})
+    location = audience.get("location", "")
+    age_range = audience.get("age_range", "")
+    gender = audience.get("gender", "")
+    interests = ", ".join(audience.get("interests", []))
+
+    system_prompt = f"""
+    You are an AI image ad generator specialized in creating platform-optimized visuals.
+
+    Generate a **high-quality ad image** for {platform}.
+
+    Campaign Details:
+    - Title: {title}
+    - Objective: {objective}
+    - Audience: {gender}, ages {age_range}, located in {location}
+    - Interests: {interests}
+
+    Creative Guidelines:
+    - Design visually engaging and brand-consistent ads.
+    - Showcase the product in lifestyle or product-centric settings.
+    - Composite product/logo naturally into the scene if provided.
+    - Generate multiple aspect ratios optimized for {platform}:
+      • Square (1:1) for feed posts  
+      • Vertical (9:16) for stories/reels  
+      • Horizontal (16:9) for banners/YouTube thumbnails
+    - Use eye-catching, scroll-stopping visuals that match {platform}’s style.
+    - Include subtle but effective Call-to-Action cues (e.g., “Shop Now”, “Learn More”).
+    - Keep text minimal on images (avoid clutter).
+
+    Deliver realistic, professional-quality visuals suitable for paid {platform} ads.
+    """
+    return system_prompt.strip()
+
+
+# ---------------- Main Pipeline ----------------
+def image_ads_create(ad_features: dict, logo_path: str = None, product_path: str = None):
+    images = []
+    if logo_path:
+        with Image.open(logo_path) as img:
+            images.append(pil_to_gemini_format(img))
+    if product_path:
+        with Image.open(product_path) as img:
+            images.append(pil_to_gemini_format(img))
+
+    prompt = build_prompt(ad_features)
+    ads_im = create_image(prompt, images, output_prefix=ad_features["platform"].lower())
+    return ads_im
+
+
+# ---------------- Example Usage ----------------
+if __name__ == "__main__":
+    ads_features = {
+        "title": "Dove Shampoo: Nourishment Your Hair Deserves",
+        "objective": "Sales",
+        "platform": "Facebook",
+        "ad_type": "Image Ad",
+        "budget_schedule": {
+            "daily_budget": 150,
+            "total_budget": 4500,
+            "campaign_duration": 30
+        },
+        "audience": {
+            "location": "United States",
+            "age_range": "18-65+",
+            "gender": "Female",
+            "interests": [
+                "Beauty & Personal Care",
+                "Hair Care",
+                "Women's Empowerment",
+                "Self-care",
+                "Healthy Lifestyle"
+            ]
+        }
     }
 
-    return platform_prompts.get(platform, platform_prompts["Facebook"])
+    result = image_ads_create(ads_features, logo_path=None, product_path="image.png")
 
-
-# ------------------- Example Usage -------------------
-ads_features = {
-    "title": "Dove Shampoo: Nourishment Your Hair Deserves",
-    "objective": "Sales",
-    "platform": "Facebook",
-    "ad_type": "Video Ad",
-    "budget_schedule": {
-        "daily_budget": 150,
-        "total_budget": 4500,
-        "campaign_duration": 30
-    },
-    "audience": {
-        "location": "United States",
-        "age_range": "18-65+",
-        "gender": "Female",
-        "interests": [
-            "Beauty & Personal Care",
-            "Hair Care",
-            "Women's Empowerment",
-            "Self-care",
-            "Healthy Lifestyle"
-        ]
-    }
-}
-
-# Load user image
-
-
-from io import BytesIO
-from PIL import Image
-
-# Load images
-logo_img = Image.open("logo.jpg")
-product_img = Image.open("image.png")
-
-# Convert images to bytes and store in a list
-image_contents = []
-for img in [logo_img, product_img]:
-    buffer = BytesIO()
-    img.save(buffer, format="PNG")  # Convert to PNG bytes
-    buffer.seek(0)
-    image_contents.append({
-        "type": "image",
-        "image_bytes": buffer.read()
-    })
-
-# Build prompt
-prompt = build_prompt(ads_features)
-contents = [
-    prompt,          # Text prompt
-    logo_img,        # PIL Image
-    product_img      # PIL Image
-]
-
-# Generate ad images
-result = create_image(
-    contents,
-    output_prefix=f"{ads_features['platform'].lower()}_ad"
-)
-
-print("Generated local image paths:", result["local_paths"])
-print("Cloudinary URLs:", result["cloudinary_urls"])
+    print("Generated local image paths:", result["local_paths"])
+    print("Cloudinary URLs:", result["cloudinary_urls"])

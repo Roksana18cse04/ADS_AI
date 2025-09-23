@@ -13,12 +13,12 @@ logger = logging.getLogger(__name__)
 from google import genai
 from google.genai import types
 
-
+from app.config import GEMINI_API_KEY
 
 def enhance_video_prompt(prompt, ads_features):
     
     full_prompt = prompt + "\n\n" + json.dumps(ads_features)
-    client = genai.Client()
+    client = genai.Client(api_key=GEMINI_API_KEY)
 
 
 

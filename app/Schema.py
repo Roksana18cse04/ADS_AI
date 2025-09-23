@@ -33,7 +33,6 @@ class VideoAdsRequest(BaseModel):
 
 
 class ImageAdsRequest(BaseModel):
-    prompt: str
     ads_features: Dict[str, Any]
 
 # -------------------- Pydantic Schema --------------------

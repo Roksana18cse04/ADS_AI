@@ -30,7 +30,7 @@ app.include_router(image_router, prefix="/library", tags=['Library Content'] )
 app.include_router(video_router, prefix="/library", tags=['Library Content'] )
 app.include_router(ads_router, prefix="/ads", tags=["Ads"])
 app.include_router(video_ads_router, prefix="/ads", tags=["Video Ads"])
-app.include_router(image_ads_router, prefix="/ads", tags=["Image Ads"])
+app.include_router(image_ads_router)
 app.include_router(bot_router, prefix="/chatting", tags=['Chat'])
 
 

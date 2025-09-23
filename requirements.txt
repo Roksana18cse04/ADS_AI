@@ -5,12 +5,10 @@
 librosa
 fastapi
 uvicorn
-openai
 python-dotenv
-runwayml
+
 requests
 Pillow
-elevenlabs
 scikit-learn
 numpy
 pydub
@@ -22,12 +20,10 @@ ffmpeg-python
 tiktoken
 onnxruntime
 
-pyttsx3
-edge-tts
+
 diffusers 
 rembg
 langchain==0.3.26 
-langchain-openai 
 langchain-pinecone 
 langchain-community
 langchain-text-splitters 
