@@ -16,7 +16,7 @@ numpy
 pydub
 transformers
 google-generativeai
-
+requests
 soundfile
 ffmpeg-python
 tiktoken

@@ -1,5 +1,5 @@
 from pydantic import BaseModel
-from typing import Dict, Any
+from typing import Dict, Any,Optional
 
 class AdRequest(BaseModel):
     company_info: str = "Dove shampoo is a product of Unilever, a multinational consumer goods company that owns Dove as one of its brands. Unilever has positioned Dove as a global symbol of real beauty, focusing on authenticity and empowering real women in its advertising and products, including shampoo.  "
@@ -36,15 +36,18 @@ class ImageAdsRequest(BaseModel):
     prompt: str
     ads_features: Dict[str, Any]
 
-# class ChatRequest(BaseModel):
-#     userId: str
-#     prompt: str
-#     token: str
+# -------------------- Pydantic Schema --------------------
 class ChatRequest(BaseModel):
-    sessionId: str      # unique session identifier
-    prompt: str         # user question/input
-    token: str 
-    
+    prompt: str
+    token: str
+    sessionId: Optional[str] = None  # optional, create new session if not provided
+
+
+class ChatResponse(BaseModel):
+    prompt: str
+    answer: str    # rename aiAnswer -> answer
+    sessionId: str
+   
 class ImageRequest(BaseModel):
     prompt: str
     platform: str

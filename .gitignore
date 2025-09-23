@@ -1,0 +1,57 @@
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+*.pyc
+*.pyd
+*.so
+
+# Virtual environment
+venv/
+.env/
+.env.*
+.venv/
+
+# IDEs
+.vscode/
+.idea/
+*.sublime-project
+*.sublime-workspace
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
+*.out
+
+# FastAPI / Uvicorn / ASGI
+*.db
+*.sqlite3
+*.sqlite
+*.pid
+*.sock
+
+# Jupyter Notebooks checkpoints
+.ipynb_checkpoints/
+
+# Static / Media files if generated
+/static/
+media/
+
+# Ignore local secrets
+secrets.json
+*.key
+*.pem
+
+# Ignore test outputs
+htmlcov/
+.coverage
+nosetests.xml
+pytest_cache/
+.pytest_cache/
+
+# Dependency directories
+__pypackages__/

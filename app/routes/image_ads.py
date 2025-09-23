@@ -8,8 +8,8 @@ router = APIRouter()
 @router.post("/generate/image")
 def generate_imageAds(
     request: ImageAdsRequest,
-    # product_image: UploadFile = File(None),  # optional file
-    # logo_image: UploadFile = File(None),     # optional file
+    product_image: UploadFile = File(None),  # optional file
+    logo_image: UploadFile = File(None),     # optional file
 ):
     url = image_ads_generate(request)
 

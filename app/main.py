@@ -33,6 +33,7 @@ app.include_router(video_ads_router, prefix="/ads", tags=["Video Ads"])
 app.include_router(image_ads_router, prefix="/ads", tags=["Image Ads"])
 app.include_router(bot_router, prefix="/chatting", tags=['Chat'])
 
+
 @app.get("/")
 def read_root():
     return {"message": "Welcome to the Ads AI Generator API"}
