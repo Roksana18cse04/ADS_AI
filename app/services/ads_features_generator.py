@@ -7,6 +7,34 @@ import requests
 import google.generativeai as genai 
 genai.configure(api_key=os.environ.get("GEMINI_API_KEY"))
 
+import pycountry
+
+def enrich_country_info(country_name: str):
+    """
+    Takes a country name (string) from Gemini and returns
+    a dict with country_name, country_code (ISO-2) and numeric ID.
+    """
+    if not country_name:
+        return None
+
+    country = (
+        pycountry.countries.get(name=country_name)
+        or pycountry.countries.get(official_name=country_name)
+        or pycountry.countries.get(alpha_2=country_name)
+        or pycountry.countries.get(alpha_3=country_name)
+    )
+    if country:
+        return {
+            "country_name": country.name,
+            "country_code_alpha_2": country.alpha_2,
+            "country_code_alpha_3": country.alpha_3,
+            "country_id": country.numeric  # ISO 3166-1 numeric code
+        }
+    else:
+        # fallback: just return the name if not found
+        return {"country_name": country_name, "country_code_alpha_2": None, "country_code_alpha_3": None, "country_id": None}
+
+
 def generate_ad_features(extracted_data, prompt,platform, company_info):
     """
     Uses Google Gemini API to generate ad campaign features JSON.
@@ -29,7 +57,7 @@ Based on the user prompt, return a JSON object with the following structure:
     - total_budget (in USD)
     - campaign_duration (in days)
 - audience:
-    - location
+    - location (only country name, no city or region)
     - age_range
     - gender (Male, Female, All)
     - interests (list of up to 5)
@@ -80,6 +108,18 @@ Respond ONLY with a valid JSON object matching this structure. Do not add any ex
         # Attempt to parse JSON
         try:
             result = extract_json_from_llm(text)
+            # enrich the audience.location field
+            audience = result.get("audience", {})
+            location_val = audience.get("location")
+
+            # handle string or list
+            if isinstance(location_val, list):
+                enriched_locations = [enrich_country_info(loc) for loc in location_val]
+                result["audience"]["location"] = enriched_locations
+            else:
+                enriched_location = enrich_country_info(location_val)
+                result["audience"]["location"] = enriched_location
+
         except Exception:
             try:
                 result = json.loads(text)
@@ -97,5 +137,5 @@ if __name__ == "__main__":
     sample_data = {"audience": {"location": "Bangladesh"}}
     company_info = "Roksana Akter Haircare, goal: boost shampoo sales"
     prompt = "Generate a catchy ad for our new haircare product"
-    result = generate_ad_features(sample_data, prompt, company_info)
+    result = generate_ad_features(sample_data, prompt, "Facebook", company_info)
     print(result)
