@@ -39,6 +39,19 @@ def generate_ad_features(extracted_data, prompt,platform, company_info):
     """
     Uses Google Gemini API to generate ad campaign features JSON.
     """
+    # Define platform-specific ad types
+    platform_ad_types = {
+        "Google": ["Search Ads", "Shopping Ads", "App Campaigns"],
+        "Facebook": ["Reach", "Brand Awareness", "Traffic Ads", "Messages"],
+        "Instagram": ["Reach", "Brand Awareness", "Traffic Ads", "Messages"],
+        "TikTok": ["In-Feed Ads", "Branded Effects", "Branded Hashtag Challenge"],
+        "LinkedIn": ["Sponsored Content", "Sponsored Messaging", "Text Ads", "Job Ads", "Video Ads"]
+    }
+
+    # Default to generic types if platform not recognized
+    ad_type_list = platform_ad_types.get(platform, [
+        "Image Ad", "Interactive Ad", "Slideshow Ad", "Text Ad", "Dynamic Ad", "Video Ad", "Story Ad", "Shopping Ad"
+    ])
 
     #  Instruction to Gemini
     system_prompt = f"""
@@ -51,7 +64,7 @@ Based on the user prompt, return a JSON object with the following structure:
 - platform: {platform}  # Use ONLY the user-provided platform
   [e.g : "Facebook", "Google", "LinkedIn", "TikTok",  "Twitter"]
 - ad_type: Pick the best ad type for the objective and platform from:
-  ["Image Ad", "Interactive Ad", "Slideshow Ad", "Text Ad", "Dynamic Ad", "Video Ad", "Story Ad", "Shopping Ad"]
+  {ad_type_list}
 - budget_schedule:
     - daily_budget (in USD)
     - total_budget (in USD)
