@@ -43,7 +43,7 @@ def interpret_prompt(prompt: str) -> dict:
 @router.post("/generate/")
 def generate_Ads(request: AdRequest):
     extract_info = interpret_prompt(request.prompt)
-    ad= generate_ad_features(extract_info, request.prompt, request.company_info)
+    ad= generate_ad_features(extract_info, request.prompt, request.platform,request.company_info)
     print("==========================",ad)
     text_ads = generate_text_ads(extract_info, ad)
     return {

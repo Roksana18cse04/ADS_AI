@@ -104,42 +104,48 @@ def create_image(prompt: str, images: list, output_prefix: str):
 # ---------------- Prompt Builder ----------------
 def build_prompt(ads_features):
     """
-    Build a platform-optimized image ad generation prompt.
+    Build a dynamic, platform-optimized image ad generation prompt.
+    Adapts for platform, objective, ad type, and audience details.
     """
-    platform = ads_features.get("platform", "")
-    title = ads_features.get("title", "")
-    objective = ads_features.get("objective", "")
+    platform = ads_features.get("platform", "generic platform")
+    title = ads_features.get("title", "your campaign")
+    objective = ads_features.get("objective", "Brand Awareness")
+    ad_type = ads_features.get("ad_type", "Image Ad")
+    
     audience = ads_features.get("audience", {})
-    location = audience.get("location", "")
-    age_range = audience.get("age_range", "")
-    gender = audience.get("gender", "")
-    interests = ", ".join(audience.get("interests", []))
-
+    location = audience.get("location", "global")
+    age_range = audience.get("age_range", "all ages")
+    gender = audience.get("gender", "all")
+    interests = ", ".join(audience.get("interests", [])) or "general interests"
+    
     system_prompt = f"""
-    You are an AI image ad generator specialized in creating platform-optimized visuals.
+You are a creative AI image ad generator. Your task is to generate **high-quality, platform-optimized ads**.
 
-    Generate a **high-quality ad image** for {platform}.
+Campaign Details:
+- Title: {title}
+- Objective: {objective}  # e.g., Brand Awareness, Lead Generation, Sales, Engagement
+- Ad Type: {ad_type}
+- Target Audience: {gender}, ages {age_range}, located in {location}
+- Interests: {interests}
+- Platform: {platform}
 
-    Campaign Details:
-    - Title: {title}
-    - Objective: {objective}
-    - Audience: {gender}, ages {age_range}, located in {location}
-    - Interests: {interests}
-
-    Creative Guidelines:
-    - Design visually engaging and brand-consistent ads.
-    - Showcase the product in lifestyle or product-centric settings.
-    - Composite product/logo naturally into the scene if provided.
-    - Generate multiple aspect ratios optimized for {platform}:
-      • Square (1:1) for feed posts  
-      • Vertical (9:16) for stories/reels  
-      • Horizontal (16:9) for banners/YouTube thumbnails
-    - Use eye-catching, scroll-stopping visuals that match {platform}’s style.
-    - Include subtle but effective Call-to-Action cues (e.g., “Shop Now”, “Learn More”).
-    - Keep text minimal on images (avoid clutter).
-
-    Deliver realistic, professional-quality visuals suitable for paid {platform} ads.
-    """
+Creative Instructions:
+1. Design visually engaging and brand-consistent ads that align with the objective.
+2. Showcase the product naturally; integrate logo and product images if provided.
+3. Generate multiple aspect ratios optimized for {platform}:
+   • Square (1:1) for feed posts
+   • Vertical (9:16) for stories/reels
+   • Horizontal (16:9) for banners or video thumbnails
+4. Make visuals attention-grabbing and scroll-stopping, following {platform}’s style.
+5. Include subtle, effective Call-to-Actions relevant to the campaign objective:
+   - Brand Awareness → "Discover More", "Learn More"
+   - Lead Generation → "Sign Up Now", "Get Started"
+   - Sales → "Shop Now", "Limited Offer"
+   - Engagement → "Comment Below", "Join the Conversation"
+6. Keep text minimal and readable; focus on imagery.
+7. Adapt ad tone and style according to the platform and objective.
+8. Ensure professional, realistic, and high-converting visuals suitable for paid {platform} campaigns.
+"""
     return system_prompt.strip()
 
 

@@ -7,21 +7,21 @@ import requests
 import google.generativeai as genai 
 genai.configure(api_key=os.environ.get("GEMINI_API_KEY"))
 
-def generate_ad_features(extracted_data, prompt, company_info):
+def generate_ad_features(extracted_data, prompt,platform, company_info):
     """
     Uses Google Gemini API to generate ad campaign features JSON.
     """
 
     #  Instruction to Gemini
-    system_prompt = """
+    system_prompt = f"""
 You are an AI ad campaign strategist. You will receive a company description, campaign goal, and optional audience details. 
 Based on the user prompt, return a JSON object with the following structure:
 
 - title: A compelling ad headline.
 - objective: Choose the most suitable from:
   ["Brand Awareness", "Lead Generation", "Sales", "Engagement"]
-- platform: Choose the most relevant from:
-  ["Facebook", "Google", "LinkedIn", "TikTok", "YouTube", "Twitter"]
+- platform: {platform}  # Use ONLY the user-provided platform
+  [e.g : "Facebook", "Google", "LinkedIn", "TikTok",  "Twitter"]
 - ad_type: Pick the best ad type for the objective and platform from:
   ["Image Ad", "Interactive Ad", "Slideshow Ad", "Text Ad", "Dynamic Ad", "Video Ad", "Story Ad", "Shopping Ad"]
 - budget_schedule:

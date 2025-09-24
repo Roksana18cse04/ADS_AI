@@ -433,3 +433,24 @@
 2025-09-22 16:29:06 [INFO] httpx:1025 - HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
 2025-09-22 16:30:24 [INFO] httpx:1025 - HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
 2025-09-22 17:31:27 [INFO] httpx:1025 - HTTP Request: POST https://generativelanguage.googleapis.com/v1beta/models/imagen-4.0-generate-001:predict "HTTP/1.1 200 OK"
+2025-09-24 10:36:19 [INFO] httpx:1025 - HTTP Request: POST https://generativelanguage.googleapis.com/v1beta/models/imagen-4.0-generate-001:predict "HTTP/1.1 200 OK"
+2025-09-24 10:36:21 [INFO] httpx:1025 - HTTP Request: POST https://generativelanguage.googleapis.com/v1beta/models/imagen-4.0-generate-001:predict "HTTP/1.1 200 OK"
+2025-09-24 10:36:22 [INFO] httpx:1025 - HTTP Request: POST https://generativelanguage.googleapis.com/v1beta/models/imagen-4.0-generate-001:predict "HTTP/1.1 200 OK"
+2025-09-24 10:36:26 [WARNING] urllib3.connectionpool:327 - Connection pool is full, discarding connection: api.cloudinary.com. Connection pool size: 1
+2025-09-24 10:36:40 [INFO] httpx:1025 - HTTP Request: POST https://generativelanguage.googleapis.com/v1beta/models/imagen-4.0-generate-001:predict "HTTP/1.1 200 OK"
+2025-09-24 10:43:46 [INFO] httpx:1025 - HTTP Request: POST https://generativelanguage.googleapis.com/v1beta/models/veo-3.0-generate-001:predictLongRunning "HTTP/1.1 200 OK"
+2025-09-24 10:43:46 [INFO] app.routes.video_generator:42 - Waiting for video generation to complete...
+2025-09-24 10:44:01 [INFO] httpx:1025 - HTTP Request: GET https://generativelanguage.googleapis.com/v1beta/models/veo-3.0-generate-001/operations/k7vat328uwgz "HTTP/1.1 200 OK"
+2025-09-24 10:44:01 [INFO] app.routes.video_generator:42 - Waiting for video generation to complete...
+2025-09-24 10:44:13 [INFO] httpx:1025 - HTTP Request: GET https://generativelanguage.googleapis.com/v1beta/models/veo-3.0-generate-001/operations/k7vat328uwgz "HTTP/1.1 200 OK"
+2025-09-24 10:44:13 [INFO] app.routes.video_generator:42 - Waiting for video generation to complete...
+2025-09-24 10:44:24 [INFO] httpx:1025 - HTTP Request: GET https://generativelanguage.googleapis.com/v1beta/models/veo-3.0-generate-001/operations/k7vat328uwgz "HTTP/1.1 200 OK"
+2025-09-24 10:44:24 [INFO] app.routes.video_generator:42 - Waiting for video generation to complete...
+2025-09-24 10:44:40 [INFO] httpx:1025 - HTTP Request: GET https://generativelanguage.googleapis.com/v1beta/models/veo-3.0-generate-001/operations/k7vat328uwgz "HTTP/1.1 200 OK"
+2025-09-24 10:44:40 [INFO] app.routes.video_generator:42 - Waiting for video generation to complete...
+2025-09-24 10:44:51 [INFO] httpx:1025 - HTTP Request: GET https://generativelanguage.googleapis.com/v1beta/models/veo-3.0-generate-001/operations/k7vat328uwgz "HTTP/1.1 200 OK"
+2025-09-24 10:44:51 [INFO] app.routes.video_generator:42 - Waiting for video generation to complete...
+2025-09-24 10:45:03 [INFO] httpx:1025 - HTTP Request: GET https://generativelanguage.googleapis.com/v1beta/models/veo-3.0-generate-001/operations/k7vat328uwgz "HTTP/1.1 200 OK"
+2025-09-24 10:45:03 [INFO] httpx:1025 - HTTP Request: GET https://generativelanguage.googleapis.com/v1beta/files/ajhy72lnv8j8:download?alt=media "HTTP/1.1 302 Found"
+2025-09-24 10:45:04 [INFO] httpx:1025 - HTTP Request: GET https://generativelanguage.googleapis.com/download/v1beta/files/ajhy72lnv8j8:download?alt=media "HTTP/1.1 200 OK"
+2025-09-24 10:52:16 [INFO] httpx:1025 - HTTP Request: POST https://generativelanguage.googleapis.com/v1beta/models/imagen-4.0-generate-001:predict "HTTP/1.1 200 OK"

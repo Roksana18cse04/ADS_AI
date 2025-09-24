@@ -2,6 +2,7 @@ from pydantic import BaseModel
 from typing import Dict, Any,Optional
 
 class AdRequest(BaseModel):
+    platform:str="Facebook"
     company_info: str = "Dove shampoo is a product of Unilever, a multinational consumer goods company that owns Dove as one of its brands. Unilever has positioned Dove as a global symbol of real beauty, focusing on authenticity and empowering real women in its advertising and products, including shampoo.  "
     prompt: str = "create an ad for Dove Shampoo with a tagline 'Nourishment your hair deserves."
 
