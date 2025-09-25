@@ -43,5 +43,5 @@ ffmpeg-python
 
 tqdm
 h5py
-
+pycountry
 cloudinary

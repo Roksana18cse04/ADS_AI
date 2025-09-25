@@ -134,15 +134,32 @@ def generate_text_ads(extract_info, ad_features) -> str:
 
     # Build audience description
     audience_desc_parts = []
-    if "location" in audience and audience["location"]:
-        audience_desc_parts.append(audience["location"])
+    # location might be dict or list of dicts
+    location_val = audience.get("location")
+    if isinstance(location_val, dict):
+        audience_desc_parts.append(location_val.get("country_name", ""))
+    elif isinstance(location_val, list):
+        names = [loc.get("country_name", "") for loc in location_val]
+        audience_desc_parts.append(", ".join(names))
+
     if "age_range" in audience and audience["age_range"]:
         audience_desc_parts.append(f"aged {audience['age_range']}")
     if "gender" in audience and audience["gender"] and audience["gender"].lower() != "all":
         audience_desc_parts.append(audience["gender"])
     if "interests" in audience and audience["interests"]:
         audience_desc_parts.append("interested in " + ", ".join(audience["interests"]))
+
     audience_desc = " ".join(audience_desc_parts) if audience_desc_parts else "a broad audience"
+    
+    # if "location" in audience and audience["location"]:
+    #     audience_desc_parts.append(audience["location"])
+    # if "age_range" in audience and audience["age_range"]:
+    #     audience_desc_parts.append(f"aged {audience['age_range']}")
+    # if "gender" in audience and audience["gender"] and audience["gender"].lower() != "all":
+    #     audience_desc_parts.append(audience["gender"])
+    # if "interests" in audience and audience["interests"]:
+    #     audience_desc_parts.append("interested in " + ", ".join(audience["interests"]))
+    # audience_desc = " ".join(audience_desc_parts) if audience_desc_parts else "a broad audience"
 
     # Build the prompt
     ad_prompt = (

@@ -56,4 +56,3 @@ pytest_cache/
 # Dependency directories
 __pypackages__/
 docs_embeddings.json
-docs_embeddings.json
