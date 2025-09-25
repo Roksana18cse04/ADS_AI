@@ -103,9 +103,6 @@ class BusinessChatbot:
             title = title.replace('"', '').replace("'", "")
             title = " ".join(title.split()[:4])  # enforce 3-4 words max
 
-            print("===============++++======\n", title)
-            print("\n=====================")
-
         except (AttributeError, IndexError):
             # fallback if model fails
             title = prompt[:30]
@@ -115,14 +112,14 @@ class BusinessChatbot:
     def create_session(self, prompt: str, token: str) -> dict:
         HEADERS = {"Authorization": f"Bearer {token}", "Content-Type": "application/json"}
         title = self.generate_title_from_prompt(prompt)
-        print("==============--=======\n", title)
-        print("\n=====================")
         payload = {"title": title}
         res = requests.post(f"{BACKEND_URL}/chatbot-history/create", headers=HEADERS, json=payload)
         if res.status_code != 200:
             raise HTTPException(status_code=res.status_code, detail=res.text)
         data = res.json().get("data", {})
-        session_id = data.get("_id")
+        print("=====================", data)
+        print("=====================")
+        session_id = data.get("sessionId")
         self.active_session = session_id
         self.memory[session_id] = []
         print(f"[DEBUG] Created session ID: {session_id} with title: {data.get('title')}")
@@ -203,17 +200,18 @@ if __name__ == "__main__":
 
     # First question: no session yet
     question1 = "Tell me about Sterling marketing assistant"
+    create_session = bot.create_session(question1, AUTH_TOKEN)
     bot.generate_title_from_prompt(question1)
     create_session = bot.create_session(question1, AUTH_TOKEN)
     print("🆕 Created Session:", create_session)
-    answer1 = bot.generate_answer(question1, AUTH_TOKEN, session_id=create_session["sessionId"])  # session_id defaults to None
-    print("🤖 Answer 1:", answer1)
+    # answer1 = bot.generate_answer(question1, AUTH_TOKEN, session_id=create_session["sessionId"])  # session_id defaults to None
+    # print("🤖 Answer 1:", answer1)
 
     # # Second question: reuse active session
-    # question2 = "How can I start a campaign with Sterling?"
-    # answer2 = bot.generate_answer(question2, AUTH_TOKEN, session_id=bot.active_session)
-    # print("🤖 Answer 2:", answer2)
+    question2 = "How can I start a campaign with Sterling?"
+    answer2 = bot.generate_answer(question2, AUTH_TOKEN, session_id=bot.active_session)
+    print("🤖 Answer 2:", answer2)
 
-    # # Fetch history
-    # history = bot.get_history(AUTH_TOKEN, session_id=bot.active_session)
-    # print("📜 Last 10 Chat History:", history)
+    # Fetch history
+    history = bot.get_history(AUTH_TOKEN, session_id=bot.active_session)
+    print("📜 Last 10 Chat History:", history)
