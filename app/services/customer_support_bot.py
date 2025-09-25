@@ -38,47 +38,47 @@ system_prompt = (
     "Guide the user through the full marketing workflow from idea to live campaign."
 )
 
-# from sklearn.metrics.pairwise import cosine_similarity
-# import json
-# import numpy as np
+from sklearn.metrics.pairwise import cosine_similarity
+import json
+import numpy as np
 
-# with open("docs_embeddings.json", "r", encoding="utf-8") as f:
-#     data = json.load(f)
+with open("docs_embeddings.json", "r", encoding="utf-8") as f:
+    data = json.load(f)
 
-# print(type(data))
-# print(data[:2])  # peek at first 2 entries
+print(type(data))
+print(data[:2])  # peek at first 2 entries
 
-# # Depending on the structure:
-# if isinstance(data, list) and isinstance(data[0], dict):
-#     # try guessing the text key
-#     text_key = "chunk" if "chunk" in data[0] else "text" if "text" in data[0] else list(data[0].keys())[0]
-#     vector_key = "vector" if "vector" in data[0] else list(data[0].keys())[1]  # assume second key is vector
-#     chunks = [item[text_key] for item in data]
-#     vectors = np.array([item[vector_key] for item in data])
-# elif isinstance(data, dict):
-#     chunks = data.get("chunks", [])
-#     vectors = np.array(data.get("vectors", []))
-# else:
-#     raise ValueError("Unexpected JSON structure")
+# Depending on the structure:
+if isinstance(data, list) and isinstance(data[0], dict):
+    # try guessing the text key
+    text_key = "chunk" if "chunk" in data[0] else "text" if "text" in data[0] else list(data[0].keys())[0]
+    vector_key = "vector" if "vector" in data[0] else list(data[0].keys())[1]  # assume second key is vector
+    chunks = [item[text_key] for item in data]
+    vectors = np.array([item[vector_key] for item in data])
+elif isinstance(data, dict):
+    chunks = data.get("chunks", [])
+    vectors = np.array(data.get("vectors", []))
+else:
+    raise ValueError("Unexpected JSON structure")
 class BusinessChatbot:
     def __init__(self):
         self.memory: Dict[str, List[Dict[str, str]]] = {}
         self.active_session: str = None
 
-    # def rag_search(self, query: str, top_k: int = 3) -> str:
-    #     """Return top_k relevant doc chunks for the query."""
-    #     if not query.strip():
-    #         return ""
-    #     response = genai.embed_content(
-    #         content=query,
-    #         model="gemini-embedding-001",
-    #         task_type="retrieval_document"  # optimized for RAG
-    #     )
-    #     query_vector = np.array(response["embedding"]).reshape(1, -1)
+    def rag_search(self, query: str, top_k: int = 3) -> str:
+        """Return top_k relevant doc chunks for the query."""
+        if not query.strip():
+            return ""
+        response = genai.embed_content(
+            content=query,
+            model="gemini-embedding-001",
+            task_type="retrieval_document"  # optimized for RAG
+        )
+        query_vector = np.array(response["embedding"]).reshape(1, -1)
 
-    #     sims = cosine_similarity(query_vector, vectors)
-    #     top_indices = sims[0].argsort()[-top_k:][::-1]
-    #     return "\n".join([chunks[i] for i in top_indices])
+        sims = cosine_similarity(query_vector, vectors)
+        top_indices = sims[0].argsort()[-top_k:][::-1]
+        return "\n".join([chunks[i] for i in top_indices])
 
     
     def generate_title_from_prompt(self, prompt: str) -> str:
@@ -145,9 +145,9 @@ class BusinessChatbot:
             active_session = session_id or self.active_session
             self.active_session = active_session
 
-        # fetch chunk docs
-        # context = self.rag_search(prompt)
-        # fetch last 10 history messages
+        fetch chunk docs
+        context = self.rag_search(prompt)
+        fetch last 10 history messages
         history = self.get_history(token, active_session)
 
         formatted_history = ""
@@ -156,7 +156,7 @@ class BusinessChatbot:
 
         full_prompt = (
             f"{system_prompt}\n\n"
-            # f"Context:\n{context}\n\n"
+            f"Context:\n{context}\n\n"
             f"History:\n{formatted_history}\n\n"
             f"User: {prompt}"
         )
