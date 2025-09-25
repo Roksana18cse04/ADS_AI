@@ -120,10 +120,11 @@ class BusinessChatbot:
         print("=====================", data)
         print("=====================")
         session_id = data.get("sessionId")
+        under_id = data.get("_id")
         self.active_session = session_id
         self.memory[session_id] = []
         print(f"[DEBUG] Created session ID: {session_id} with title: {data.get('title')}")
-        return {"sessionId": session_id, "title": data.get("title")}
+        return {"sessionId": session_id, "_id": under_id, "title": data.get("title")}
 
     def get_history(self, token: str, session_id: str = None) -> List[Dict[str, str]]:
         HEADERS = {"Authorization": f"Bearer {AUTH_TOKEN}", "Content-Type": "application/json"}
@@ -139,15 +140,16 @@ class BusinessChatbot:
 
     def generate_answer(self, prompt: str, token: str, session_id: str = None) -> dict:
         HEADERS = {"Authorization": f"Bearer {token}", "Content-Type": "application/json"}
-        if session_id is None and self.active_session is None:
+        if not session_id:
             active_session = self.create_session(prompt, token)["sessionId"]
+            print(f"[DEBUG] No session_id provided. Created new session: {active_session}")
         else:
-            active_session = session_id or self.active_session
-            self.active_session = active_session
+            active_session = session_id
+            print(f"Previous Session ID: {active_session}")
 
-        fetch chunk docs
+        #fetch chunk docs
         context = self.rag_search(prompt)
-        fetch last 10 history messages
+        #fetch last 10 history messages
         history = self.get_history(token, active_session)
 
         formatted_history = ""
