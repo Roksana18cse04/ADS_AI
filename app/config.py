@@ -3,10 +3,8 @@ import os
 from dotenv import load_dotenv
 load_dotenv(override=True)
 
-PINECONE_API_KEY = os.getenv("PINECONE_API_KEY")
-OPENAI_API_KEY=os.getenv("OPENAI_API_KEY")
+# PINECONE_API_KEY = os.getenv("PINECONE_API_KEY")
 GEMINI_API_KEY=os.getenv("GEMINI_API_KEY")
-RUNWAYML_API_KEY=os.getenv("RUNWAYML_API_KEY")
 
 
 import cloudinary
