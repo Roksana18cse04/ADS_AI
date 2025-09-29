@@ -189,7 +189,7 @@ class BusinessChatbot:
         res = requests.post(f"{BACKEND_URL}/chatbot/create", headers=HEADERS, json=payload)
         if res.status_code != 200:
             raise HTTPException(status_code=res.status_code, detail=res.text)
-
+        print("======",ai_answer)
         return {
             "prompt": prompt,
             "aiAnswer": ai_answer,
