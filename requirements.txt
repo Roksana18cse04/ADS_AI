@@ -45,3 +45,4 @@ tqdm
 h5py
 pycountry
 cloudinary
+PyJWT

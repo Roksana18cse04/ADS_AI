@@ -15,7 +15,9 @@ app = FastAPI(title="Ads AI Generator")
 
 origins = [
     "http://localhost:5173",  # frontend
-    "http://127.0.0.1:5173"
+    "http://127.0.0.1:5173",
+    "https://adelo.ai",
+    "https://taupe-brigadeiros-191de8.netlify.app"
 ]
 
 app.add_middleware(
