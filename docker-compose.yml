@@ -1,0 +1,13 @@
+version: '3.9'
+
+services:
+  fastapi-app:
+    build: .
+    container_name: ads_ai
+    ports:
+      - "8000:8000"
+    volumes:
+      - .:/app  # mounts your code for live reload
+    env_file:
+      - .env   # loads environment variables from .env file
+    command: uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload --proxy-headers
