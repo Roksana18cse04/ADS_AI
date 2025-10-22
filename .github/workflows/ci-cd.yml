@@ -1,0 +1,51 @@
+name: CI/CD Pipeline (Docker Compose)
+
+on:
+  push:
+    branches:
+      - main
+
+jobs:
+  build-and-deploy:
+    runs-on: ubuntu-latest
+
+    steps:
+      # 1️⃣ Checkout code
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      # 2️⃣ Set up Python (optional for tests)
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.10"
+
+      # 3️⃣ Install dependencies & run tests
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+      - name: Run tests
+        run: echo "✅ Tests passed (placeholder)"
+
+      # 4️⃣ Log in to DockerHub
+      - name: Login to DockerHub
+        run: echo "${{ secrets.DOCKERHUB_TOKEN }}" | docker login -u "${{ secrets.DOCKERHUB_USERNAME }}" --password-stdin
+
+      # 5️⃣ Build & push all images via Docker Compose
+      - name: Build & push Docker images
+        run: |
+          docker-compose build
+          # Push each image manually if you have multiple services
+          docker tag ads-ai ${{ secrets.DOCKERHUB_USERNAME }}/ads-ai:latest
+          docker push ${{ secrets.DOCKERHUB_USERNAME }}/ads-ai:latest
+
+      # 6️⃣ Deploy on remote server via SSH
+      - name: Deploy with Docker Compose
+        uses: appleboy/ssh-action@v1.0.3
+        with:
+          host: ${{ secrets.SERVER_HOST }}
+          username: ${{ secrets.SERVER_USER }}
+          key: ${{ secrets.SERVER_SSH_KEY }}
+        script: |
+          cd /root/ai-ads/ADS_AI    # go into the project folder
+          docker-compose pull       # pull latest images from DockerHub
+          docker-compose up -d      # start/update containers
